@@ -52,6 +52,10 @@ configurable postgresql:SSLMode dbSslMode = DEFAULT_SSL_MODE;
 # PEM file with the CA that signs the managed Postgres certificate (Choreo file mount, set per environment
 # through `BAL_CONFIG_VAR_DBSSLROOTCERT`). Empty = the driver default `~/.postgresql/root.crt`.
 configurable string dbSslRootCert = "";
+# amplify-api's own login (ADR-050), created by the DBA. When set, every run ends by granting it exactly amplify-api's
+# access (`amplify_grant_api_access`, V032), so tables a migration adds are granted too. Empty = no separate login
+# (everything still connects as `dbUser`, ADR-043).
+configurable string apiLogin = "";
 
 final regexp:RegExp MIGRATION_FILE = re `V[0-9]{3}__[a-z0-9_]+\.sql`;
 final regexp:RegExp SEED_FILE = re `S[0-9]{3}__[a-z0-9_]+\.sql`;
@@ -111,8 +115,29 @@ public function main() returns error? {
         check db.close();
         return summary;
     }
+    error? granted = grantApiAccess(db, schema, apiLogin);
     check db.close();
+    if granted is error {
+        log:printError("Granting amplify-api's login failed", granted);
+        return granted;
+    }
     log:printInfo(string `Migration run done: ${summary.applied.length()} applied, ${summary.skipped} already current`);
+}
+
+# Grants amplify-api's own login its access (ADR-050) after a run. Nothing to do when no login is configured.
+#
+# + db - Client connected as the owner login
+# + schema - Schema every table lives in
+# + login - `apiLogin`
+# + return - An error when the login is missing, is the owner, or the grant fails
+function grantApiAccess(postgresql:Client db, string schema, string login) returns error? {
+    string name = login.trim();
+    if name == "" {
+        return;
+    }
+    check useSchema(db, schema, false);
+    int tables = check db->queryRow(`SELECT amplify_grant_api_access(${name})`);
+    log:printInfo("Granted amplify-api's own login its access", tablesAndViews = tables);
 }
 
 # The `ssl` client option: the root certificate is passed only when the mode verifies the server and a

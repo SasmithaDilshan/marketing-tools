@@ -97,8 +97,9 @@ Same names in two components (`DBHOST`, `DBPORT`, `DBNAME`, `DBUSER`, `DBPASSWOR
 | `GATEWAYAUDIENCES` | cfg | R | `amplify-local` | TBD, same source |
 | `DBHOST` / `DBPORT` | cfg | R | compose Postgres | TBD, from the Choreo server (B1) |
 | `DBNAME` | cfg | R | | `amplify` |
-| `DBUSER` | cfg | R | | `amplify_api` |
-| `DBPASSWORD` | secret | R | | Ops-generated (`APIDBPASSWORD` from C1) |
+| `DBUSER` | cfg | R | | amplify-api's **own** login (ADR-050), not the owner login: staging `amplify_api_stg_user`, prod the name the DBA creates |
+| `DBPASSWORD` | secret | R | | That login's password |
+| `DBSCHEMA` | cfg | R | | The owner login's schema (staging `amplify_stg_user`): the API's own login has no schema of its own |
 | `DBSSLROOTCERT` | cfg | O | | File-mount path of the managed Postgres CA PEM, e.g. `/home/choreo/db-ca/ca.pem`. TBD until mounted |
 | `JOBSURL` | cfg | R | | The Jobs endpoint's Project URL (C4) |
 | `SCHEDULERURL` | cfg | R | | The Scheduler endpoint's Project URL (C4) |
