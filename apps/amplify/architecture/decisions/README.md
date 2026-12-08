@@ -46,6 +46,8 @@ One file per decision, dated, short format (Status, Date, Context, Decision, Con
 | [ADR-038](ADR-038-group-based-access-by-capability.md) | Group-based access by capability; Asgardeo groups per capability from configuration, `GET /me` returns grants | Accepted |
 | [ADR-039](ADR-039-internal-key-for-back-office-components.md) | An internal key (full access) and a scheduler key (`/runs` and partition maintenance only) protect amplify-jobs | Accepted (amended 2026-11-01) |
 | [ADR-040](ADR-040-erasure-leaver-sweep-and-token-grants.md) | One audited erase function, a leaver sweep, narrower token grants, outbox alerting | Accepted |
+| [ADR-042](ADR-042-single-login-single-schema-group-roles.md) | One login user, one schema, group roles for access | Superseded by ADR-043 |
+| [ADR-043](ADR-043-single-login-single-schema-no-roles.md) | One login user, one schema, no database roles; V021 makes the ledger and audit log immutable | Accepted |
 | [ADR-044](ADR-044-postgresql-15-or-later.md) | PostgreSQL 15 or later; V001 installs `uuidv7()` before 18; audit "before" values without `RETURNING old.*` | Accepted |
 | [ADR-045](ADR-045-hr-entity-graphql-for-the-directory.md) | The HR Entity GraphQL service is the employee directory (paged, minimal fields); house and sub-team later | Accepted |
 | [ADR-048](ADR-048-automatic-coins-conversion.md) | Automatic Coins conversion via the WSO2 Coins transaction service: monthly, whole blocks with carry and caps, wallet capture via `GET /wallets/me` with the user's assertion, UNKNOWN + reconcile instead of a caller reference | Proposed |
